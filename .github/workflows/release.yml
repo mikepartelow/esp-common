@@ -1,0 +1,37 @@
+name: release
+
+# Tags and publishes a release when a merge to main carries a new version.
+# Bump `version:` in every components/*/idf_component.yml and add a matching
+# CHANGELOG.md section in the PR; merging it releases vX.Y.Z. Nothing to click.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the tag and release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Release if the version is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(scripts/release_version.sh)"
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1 || git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+            echo "$tag already released; nothing to do"
+            exit 0
+          fi
+          # The CHANGELOG section for this version becomes the release notes.
+          awk -v h="## $tag" '$0 ~ "^## " { on = index($0, h) == 1; next } on' CHANGELOG.md > notes.md
+          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --notes-file notes.md

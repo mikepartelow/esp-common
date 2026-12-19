@@ -21,14 +21,14 @@ the `espressif/idf` image named in `.github/workflows/ci.yml`.
 
 - **This repo is public.** Never commit Wi-Fi or MQTT credentials, hostnames
   beyond `ota.localdomain`, house details, or flash dumps.
-- **Releases are tags.** To release, bump `version:` in every
+- **Releases are automatic.** To release, bump `version:` in every
   `components/*/idf_component.yml` (they move together) and add a matching
-  `## vX.Y.Z` section to CHANGELOG.md in the same PR. After it merges, FPT
-  publishes the GitHub release for that tag (Claude can't create tags from
-  its sessions); give FPT the prefilled link
-  `https://github.com/mikepartelow/esp-common/releases/new?tag=vX.Y.Z&target=main&title=vX.Y.Z`. Breaking API changes bump the
-  minor version while we're below 1.0. Apps opt in by bumping their pin;
-  nothing here may assume an app has upgraded.
+  `## vX.Y.Z` section to CHANGELOG.md in the same PR. Merging it to main
+  makes `.github/workflows/release.yml` tag `vX.Y.Z` and publish the release
+  with that CHANGELOG section as notes. No manual release steps. Breaking
+  API changes bump the minor version while we're below 1.0. Apps opt in by
+  bumping their pin (Renovate proposes it); nothing here may assume an app
+  has upgraded.
 - **Keep the OTA contract.** Devices fetch
   `http://ota.localdomain/esp32/<device>/current.bin` (served by 901-infra; a
   plain file, never a redirect). OTA refuses an image whose ESP-IDF project
