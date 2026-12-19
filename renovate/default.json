@@ -1,0 +1,92 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Shared Renovate settings for FPT's ESP32 firmware repos (esp-common, clocky, knobby)",
+  "extends": ["config:recommended", ":dependencyDashboard", "helpers:pinGitHubActionDigests"],
+  "timezone": "America/Los_Angeles",
+  "schedule": ["before 6am on monday"],
+  "minimumReleaseAge": "3 days",
+  "prHourlyLimit": 0,
+  "customDatasources": {
+    "esp-registry": {
+      "defaultRegistryUrlTemplate": "https://components.espressif.com/api/components/{{packageName}}",
+      "transformTemplates": ["{\"releases\": $map(versions[$not($exists(yanked_at)) or yanked_at = null], function($v) { {\"version\": $v.version} })}"]
+    }
+  },
+  "customManagers": [
+    {
+      "description": "ESP-IDF version: CI images, scripts and docs (one PR for all of them)",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)\\.github/workflows/.+\\.ya?ml$/", "/(^|/)(justfile|README\\.md|CLAUDE\\.md)$/", "/(^|/)scripts/.+\\.sh$/", "/(^|/)\\.esp-idf-version$/"],
+      "matchStrings": [
+        "espressif/idf:v(?<currentValue>\\d+\\.\\d+(\\.\\d+)?)",
+        "ESP-IDF v?(?<currentValue>\\d+\\.\\d+\\.\\d+)",
+        "^(?<currentValue>\\d+\\.\\d+\\.\\d+)\\s*$"
+      ],
+      "depNameTemplate": "espressif/esp-idf",
+      "datasourceTemplate": "github-tags",
+      "extractVersionTemplate": "^v(?<version>\\d+\\.\\d+(\\.\\d+)?)$",
+      "versioningTemplate": "semver-coerced"
+    },
+    {
+      "description": "esp-common components pulled by git tag in idf_component.yml",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)idf_component\\.yml$/"],
+      "matchStrings": [
+        "git:\\s*https://github\\.com/(?<depName>[^\\s]+?)(\\.git)?\\s*\\n\\s*path:[^\\n]*\\n\\s*version:\\s*\"?(?<currentValue>v[^\\s\"]+)\"?"
+      ],
+      "datasourceTemplate": "github-tags"
+    },
+    {
+      "description": "Components from the Espressif registry in idf_component.yml (exact pins)",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)idf_component\\.yml$/"],
+      "matchStrings": [
+        "\\n\\s+(?<depName>[a-z0-9_-]+/[a-z0-9_-]+):\\s*\"(?<currentValue>[0-9][^\"]*)\""
+      ],
+      "datasourceTemplate": "custom.esp-registry",
+      "versioningTemplate": "loose"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "The ESP-IDF CI image is bumped by the ESP-IDF custom manager, not separately",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["espressif/idf"],
+      "enabled": false
+    },
+    {
+      "description": "ESP-IDF minor and major versions change APIs: always reviewed, and they wait two weeks",
+      "matchDepNames": ["espressif/esp-idf"],
+      "matchUpdateTypes": ["major", "minor"],
+      "minimumReleaseAge": "14 days",
+      "automerge": false
+    },
+    {
+      "description": "ESP-IDF patch releases are bug fixes: merge when CI is green",
+      "matchDepNames": ["espressif/esp-idf"],
+      "matchUpdateTypes": ["patch"],
+      "automerge": true
+    },
+    {
+      "description": "GitHub Actions and Python tooling: grouped weekly, merge when CI is green",
+      "matchManagers": ["github-actions", "pep621"],
+      "groupName": "tooling",
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin"],
+      "automerge": true
+    },
+    {
+      "description": "Registry components: patch updates merge when CI is green, others are reviewed",
+      "matchDatasources": ["custom.esp-registry"],
+      "matchUpdateTypes": ["patch"],
+      "automerge": true
+    },
+    {
+      "description": "A new esp-common release is opted into deliberately, per app",
+      "matchDatasources": ["github-tags"],
+      "matchDepNames": ["mikepartelow/esp-common"],
+      "automerge": false
+    }
+  ],
+  "platformAutomerge": false,
+  "automergeType": "pr"
+}

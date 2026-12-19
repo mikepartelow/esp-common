@@ -1,0 +1,15 @@
+idf_component_register(
+    SRCS
+        "common_wifi.c"
+        "common_wifi_credentials.c"
+        "common_wifi_credentials_valid.c"
+    INCLUDE_DIRS
+        "include"
+    REQUIRES
+        nvs_flash
+    PRIV_REQUIRES
+        esp_event
+        esp_netif
+        esp_timer
+        esp_wifi
+)

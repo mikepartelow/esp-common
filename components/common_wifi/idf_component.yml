@@ -1,0 +1,5 @@
+version: "0.1.0"
+description: Wi-Fi station with reconnect backoff and credentials stored in NVS
+url: https://github.com/mikepartelow/esp-common
+dependencies:
+  idf: ">=6.0"

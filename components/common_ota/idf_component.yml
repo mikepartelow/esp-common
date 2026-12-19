@@ -1,0 +1,5 @@
+version: "0.1.0"
+description: Boot-time HTTP(S) OTA with project and build checks and rollback-aware confirmation
+url: https://github.com/mikepartelow/esp-common
+dependencies:
+  idf: ">=6.0"

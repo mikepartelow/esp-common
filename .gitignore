@@ -1,0 +1,7 @@
+build/
+test_app/build*/
+test_app/build-*.log
+test_app/sdkconfig
+test_app/sdkconfig.old
+test_app/dependencies.lock
+managed_components/

@@ -1,0 +1,13 @@
+idf_component_register(
+    SRCS
+        "common_ota.c"
+        "common_ota_image.c"
+    INCLUDE_DIRS
+        "include"
+    REQUIRES
+        app_update
+        esp_http_client
+    PRIV_REQUIRES
+        esp_partition
+        mbedtls
+)
